@@ -1,0 +1,1 @@
+start "" powershell -ExecutionPolicy Bypass -WindowStyle Minimized -File "C:\Users\Hp\.android-studio\AIBrowser - Copy\auto-push.ps1"
