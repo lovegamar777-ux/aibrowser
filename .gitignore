@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+*.jks
+*.keystore
+*.pem
+pepk.jar
+upload_certificate.*
