@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- वेबसाइट का आइकन (Favicon) -->
+    <ImageView
+        android:id="@+id/imgFavicon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="14dp"
+        android:contentDescription="Website icon"
+        android:scaleType="fitCenter"
+        android:src="@android:drawable/ic_menu_compass" />
+
+    <!-- वेबसाइट का नाम और URL -->
+    <LinearLayout
+        android:id="@+id/layoutHistoryText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvHistoryTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="वेबसाइट का नाम"
+            android:textColor="#202124"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvHistoryUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="www.example.com"
+            android:textColor="#5F6368"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- एक-एक करके डिलीट करने का बटन -->
+    <ImageView
+        android:id="@+id/btnDeleteSingleHistory"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Delete history item"
+        android:padding="6dp"
+        android:src="@android:drawable/ic_menu_close_clear_cancel" />
+
+</LinearLayout>
