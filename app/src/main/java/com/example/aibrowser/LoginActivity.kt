@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -39,6 +40,8 @@ class LoginActivity : AppCompatActivity() {
             try {
                 authManager.signInOrSyncProfile(this@LoginActivity)
                 openBrowser()
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 showError(error.localizedMessage ?: "Unable to sign in. Please try again.")
             }

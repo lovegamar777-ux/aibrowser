@@ -5,8 +5,7 @@ import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -34,48 +33,41 @@ class AuthManager(
     }
 
     private suspend fun signInWithGoogle(activity: Activity): FirebaseUser {
-        val clientIdResource = activity.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            activity.packageName
-        )
-        if (clientIdResource == 0) {
+        val serverClientId = activity.getString(R.string.default_web_client_id).trim()
+        if (serverClientId.isEmpty()) {
             throw IllegalStateException(
                 "Google sign-in is not configured. Enable Google in Firebase Authentication " +
                     "and download the updated google-services.json."
             )
         }
 
-        val serverClientId = activity.getString(clientIdResource)
         val credentialManager = CredentialManager.create(activity)
-        val googleCredential = try {
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(serverClientId)
-                .setAutoSelectEnabled(false)
-                .build()
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
-            parseGoogleCredential(credentialManager.getCredential(activity, request).credential)
-        } catch (error: NoCredentialException) {
-            try {
-                val signInOption = GetSignInWithGoogleOption.Builder(serverClientId).build()
-                val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(signInOption)
-                    .build()
-                parseGoogleCredential(credentialManager.getCredential(activity, request).credential)
-            } catch (fallbackError: NoCredentialException) {
-                throw IllegalStateException(
-                    "No Google accounts are available for sign-in. Add a Google account to this " +
-                        "device, then try again.",
-                    fallbackError
-                )
-            }
+        val signInOption = GetSignInWithGoogleOption.Builder(serverClientId).build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(signInOption)
+            .build()
+        val result = try {
+            credentialManager.getCredential(activity, request)
+        } catch (error: GetCredentialException) {
+            throw IllegalStateException(
+                "Google account selection failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
+                error
+            )
+        }
+        val googleCredential = parseGoogleCredential(result.credential)
+        if (googleCredential.idToken.isBlank()) {
+            throw IllegalStateException("Google did not return an ID token. Check the Firebase OAuth configuration.")
         }
 
         val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
-        val authResult = firebaseAuth.signInWithCredential(firebaseCredential).awaitResult()
+        val authResult = try {
+            firebaseAuth.signInWithCredential(firebaseCredential).awaitResult()
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "Firebase Authentication failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
+                error
+            )
+        }
         return authResult.user
             ?: throw IllegalStateException("Google sign-in succeeded, but no user profile was returned.")
     }
@@ -107,6 +99,11 @@ class AuthManager(
             .document(user.uid)
             .set(profile)
             .awaitResult()
+    } catch (error: Exception) {
+        throw IllegalStateException(
+            "Signed in, but Firestore profile sync failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
+            error
+        )
     }
 
     private suspend fun <T> Task<T>.awaitResult(): T =
