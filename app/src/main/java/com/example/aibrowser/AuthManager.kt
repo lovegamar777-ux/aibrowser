@@ -15,6 +15,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -62,6 +63,8 @@ class AuthManager(
         val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
         val authResult = try {
             firebaseAuth.signInWithCredential(firebaseCredential).awaitResult()
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             throw IllegalStateException(
                 "Firebase Authentication failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
@@ -95,15 +98,19 @@ class AuthManager(
             "provider" to "google.com",
             "updatedAt" to FieldValue.serverTimestamp()
         )
-        firestore.collection("users")
-            .document(user.uid)
-            .set(profile)
-            .awaitResult()
-    } catch (error: Exception) {
-        throw IllegalStateException(
-            "Signed in, but Firestore profile sync failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
-            error
-        )
+        try {
+            firestore.collection("users")
+                .document(user.uid)
+                .set(profile)
+                .awaitResult()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "Signed in, but Firestore profile sync failed: ${error.localizedMessage ?: error.message ?: "Please try again."}",
+                error
+            )
+        }
     }
 
     private suspend fun <T> Task<T>.awaitResult(): T =
