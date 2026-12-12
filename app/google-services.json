@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "370445679803",
+    "project_id": "aibrowser-e8788",
+    "storage_bucket": "aibrowser-e8788.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370445679803:android:c56102ca7787179bda7d9e",
+        "android_client_info": {
+          "package_name": "com.rugnath.aibrowser"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "370445679803-moctub9bq48lgeicema1q0gvi03s0ql6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rugnath.aibrowser",
+            "certificate_hash": "336ca5b1aded1a9e2e408a4882629616a2755462"
+          }
+        },
+        {
+          "client_id": "370445679803-gfgsbnhql67srjns2hff9tk3rf0ffara.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB8XFzI1QvHA4TdFACXy1N9sEFDbnEK6t0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "370445679803-gfgsbnhql67srjns2hff9tk3rf0ffara.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
